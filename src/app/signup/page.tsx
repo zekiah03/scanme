@@ -17,21 +17,32 @@ export default function SignupPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${publicEnv.appUrl}/login`,
-        data: { full_name: fullName },
-      },
-    });
-    setLoading(false);
-    if (error) {
-      setError(error.message);
-      return;
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${publicEnv.appUrl}/login`,
+          data: { full_name: fullName },
+        },
+      });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      setDone(true);
+    } catch (err) {
+      // Network / config failure (e.g. wrong Supabase URL) rejects rather than
+      // returning an error object — surface it instead of stalling the button.
+      setError(
+        err instanceof Error
+          ? `Could not reach the server: ${err.message}`
+          : "Could not reach the server. Check your connection and try again.",
+      );
+    } finally {
+      setLoading(false);
     }
-    setDone(true);
   }
 
   if (done) {

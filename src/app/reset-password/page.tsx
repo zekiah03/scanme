@@ -13,12 +13,20 @@ export default function ResetPasswordPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${publicEnv.appUrl}/update-password`,
-    });
-    if (error) setError(error.message);
-    else setSent(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${publicEnv.appUrl}/update-password`,
+      });
+      if (error) setError(error.message);
+      else setSent(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `Could not reach the server: ${err.message}`
+          : "Could not reach the server. Check your connection and try again.",
+      );
+    }
   }
 
   return (
