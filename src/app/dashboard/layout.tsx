@@ -1,11 +1,21 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Server-side auth guard. Defence in depth alongside the middleware — the
+  // dashboard is never rendered for an unauthenticated request.
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
   return (
     <div className="min-h-screen">
       <header className="border-b border-slate-200 bg-white">
